@@ -1,14 +1,24 @@
 import express from "express";
-import { ENV } from "./lib/env.js";
+import dotenv from "dotenv";
+import { connectDB } from "./db.js";
+
+dotenv.config();
 
 const app = express();
 
-app.get("/health", (req, res) => {
-  res.status(200).json({
-    msg: "api is up and running"
-  });
+app.get("/", (req, res) => {
+  res.send("API Working");
 });
 
-app.listen(ENV.PORT || 5000, () => {
-  console.log("server is running on port:", ENV.PORT || 5000);
-});
+const startServer = async () => {
+  try {
+    await connectDB();
+    app.listen(process.env.PORT, () => {
+      console.log(`Server is running on port ${process.env.PORT}`);
+    });
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+startServer();
